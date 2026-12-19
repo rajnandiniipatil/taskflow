@@ -14,7 +14,12 @@ export function AuthProvider({ children }) {
     api
       .get('/auth/me')
       .then((res) => setUser(res.data.user))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((err) => {
+  // Only discard the token if the server actually rejected it
+  if (err.response?.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+})
       .finally(() => setLoading(false));
   }, []);
 

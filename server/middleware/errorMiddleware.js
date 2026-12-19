@@ -34,6 +34,11 @@ const errorHandler = (err, req, res, next) => {
     message = 'Not authorized, token expired';
   }
   // Malformed JSON body
+  // Request body larger than the limit
+   if (err.type === 'entity.too.large') {
+  statusCode = 413;
+  message = 'Request body too large';
+  }
   if (err.type === 'entity.parse.failed') {
     statusCode = 400;
     message = 'Invalid JSON in request body';
