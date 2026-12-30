@@ -79,33 +79,64 @@ export default function Tasks() {
   const hasFilters = filters.search || filters.status || filters.priority;
 
   return (
-    <>
-      <div className="page-header">
+    <div className="page-stack">
+      <section className="tasks-header-banner">
         <div>
+          <span className="eyebrow">Task Collection</span>
           <h1>My Tasks</h1>
-          <p>Create, update and track your work.</p>
+          <p className="tasks-header-subtitle">
+            Create, filter, and refine every commitment at your own pace.
+          </p>
         </div>
-        <button className="btn btn-primary" onClick={openAdd}>+ Add Task</button>
-      </div>
+        <div className="tasks-header-actions">
+          {!loading && (
+            <span className="task-count-pill">
+              {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+            </span>
+          )}
+          <button type="button" className="btn btn-primary btn-lg" onClick={openAdd}>
+            + Add Task <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
 
       <Alert type="success" message={success} />
       <Alert message={error} />
 
-      <div className="toolbar">
-        <input name="search" placeholder="Search by title..." value={filters.search}
-          onChange={handleFilterChange} aria-label="Search tasks" />
+      <div className={`toolbar ${hasFilters ? 'has-clear' : ''}`}>
+        <div className="search-field">
+          <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            name="search"
+            placeholder="Search tasks by title..."
+            value={filters.search}
+            onChange={handleFilterChange}
+            aria-label="Search tasks"
+          />
+        </div>
+
         <select name="status" value={filters.status} onChange={handleFilterChange} aria-label="Filter by status">
           <option value="">All statuses</option>
           <option value="Pending">Pending</option>
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
         </select>
+
         <select name="priority" value={filters.priority} onChange={handleFilterChange} aria-label="Filter by priority">
           <option value="">All priorities</option>
           <option value="Low">Low</option>
           <option value="Medium">Medium</option>
           <option value="High">High</option>
         </select>
+
+        {hasFilters && (
+          <button type="button" className="btn btn-outline btn-sm toolbar-clear" onClick={clearFilters}>
+            Reset
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -115,14 +146,14 @@ export default function Tasks() {
           {hasFilters ? (
             <EmptyState
               title="No matching tasks"
-              message="Try changing or clearing your search and filters."
+              message="Try adjusting or clearing your search and filters to see more items."
               actionLabel="Clear filters"
               onAction={clearFilters}
             />
           ) : (
             <EmptyState
               title="No tasks yet"
-              message="Create your first task to get started."
+              message="Create your first task to start organizing your work."
               actionLabel="+ Add Task"
               onAction={openAdd}
             />
@@ -140,13 +171,13 @@ export default function Tasks() {
 
       {deleteTarget && (
         <ConfirmModal
-          title="Delete task?"
-          message={`"${deleteTarget.title}" will be permanently deleted. This cannot be undone.`}
+          title="Delete this task?"
+          message={`"${deleteTarget.title}" will be permanently removed. This action cannot be undone.`}
           loading={deleting}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}
         />
       )}
-    </>
+    </div>
   );
 }

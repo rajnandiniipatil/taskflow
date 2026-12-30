@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Task = require('../models/Task');
 
 const STATUSES = ['Pending', 'In Progress', 'Completed'];
@@ -124,6 +125,7 @@ const createTask = async (req, res, next) => {
 // PUT /api/tasks/:id
 const updateTask = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) fail(res, 400, 'Invalid ID format');
     const data = validateTaskInput(req.body, res, true);
 
     // Match BOTH the id and the owner. Someone else's task looks "not found".
@@ -142,6 +144,7 @@ const updateTask = async (req, res, next) => {
 // DELETE /api/tasks/:id
 const deleteTask = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) fail(res, 400, 'Invalid ID format');
     const task = await Task.findOneAndDelete({ _id: req.params.id, user: req.user._id });
     if (!task) fail(res, 404, 'Task not found');
 
