@@ -5,216 +5,71 @@
 ![Node.js](https://img.shields.io/badge/Node.js-Express%205-339933?style=flat-square&logo=node.js&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%26%20Mongoose%209-47A248?style=flat-square&logo=mongodb&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
-![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=000000)
 
-TaskFlow is a full-stack MERN (MongoDB, Express, React, Node.js) task management web application built for calm, focused daily execution. It combines JWT-based authentication, user-isolated CRUD APIs, real-time workspace analytics, and a clean editorial interface deployed across Vercel, Render, and MongoDB Atlas.
+TaskFlow is a full-stack MERN (MongoDB, Express, React, Node.js) task management web application with JWT authentication, per-user task isolation, live progress statistics, and search/filtering.
+
+- **Live Frontend (Vercel):** https://taskflow-seven-chi-59.vercel.app
+- **Live Backend (Render):** https://taskflow-6hkx.onrender.com (Health check: [`/api/health`](https://taskflow-6hkx.onrender.com/api/health))
+
+> **Note:** Render's free tier sleeps after inactivity, so the first API request may take 30–60 seconds to wake up.
 
 ---
 
-## Live Demo
+## Features and Functionality
 
-| Service | Link |
+- **User Authentication:** Register and log in securely with `bcryptjs` password hashing and JWT tokens, persistent session restoration (`/api/auth/me`), protected routes, and Show/Hide password toggles.
+- **Dashboard Overview:** Personalized greeting, completion progress bar, live counts (**Total Tasks**, **Pending**, **In Progress**, **Completed**), and the 5 most recent tasks.
+- **Task CRUD Operations:** Create, edit, and delete tasks via modals with **Title**, **Description**, **Status** (`Pending`, `In Progress`, `Completed`), **Priority** (`Low`, `Medium`, `High`), and **Due Date** (with automatic overdue indicator).
+- **Search & Filtering:** Debounced title search combined with status and priority filters on the **My Tasks** page.
+- **Access Control & Validation:** Every task query and mutation is scoped to the authenticated user (`req.user._id`), with ObjectId validation and centralized JSON error handling.
+- **Responsive UI:** Top navigation bar on desktop and collapsible menu drawer on mobile (`<= 768px`).
+
+---
+
+## Technologies Used
+
+| Layer | Technologies |
 |---|---|
-| **Frontend (Vercel)** | https://taskflow-seven-chi-59.vercel.app |
-| **Backend API (Render)** | https://taskflow-6hkx.onrender.com |
-| **Backend Health Check** | https://taskflow-6hkx.onrender.com/api/health |
-| **GitHub Repository** | https://github.com/rajnandiniipatil/taskflow |
-
-> **Note:** The backend runs on Render's free tier, so the first request after a period of inactivity may take 30–60 seconds while the server wakes up.
-
----
-
-## Project Overview
-
-TaskFlow gives users a personal workspace to organize daily priorities, track completion momentum, and filter work cleanly by status, priority, and title search.
-
-- Every authenticated request carries a Bearer JWT validated on the server (`authMiddleware.js`), scoping all queries and mutations strictly to `req.user._id`.
-- The dashboard aggregates live completion progress (`Total`, `Pending`, `In Progress`, `Completed`) alongside the 5 most recent tasks, while the **My Tasks** page supports debounced search, status/priority filtering, and modal-driven creation, editing, and deletion.
-
----
-
-## Key Features
-
-- **Secure JWT Authentication**
-  - Account registration and login backed by `bcryptjs` password hashing (`pre('save')` hook) and signed JWTs (`jsonwebtoken`).
-  - Passwords are excluded from queries by default (`select: false`) and never returned in API responses.
-  - Persistent sessions verified on load via `GET /api/auth/me`, with automatic logout on `401` token expiration.
-  - Show/Hide password toggles on Login and Create Account forms.
-- **Workspace Dashboard**
-  - Personalized welcome hero displaying real-time completion percentage and progress bar.
-  - Live task status counts (**Total Tasks**, **Pending**, **In Progress**, **Completed**).
-  - **Recent Tasks** summary (up to 5 latest items) and guided empty state when no tasks exist.
-- **Task Management (`My Tasks`)**
-  - Create and edit tasks via accessible modal dialogs (`TaskForm`) with validation on title, description, status, priority, and due date.
-  - Safe deletion with confirmation dialog (`ConfirmModal`).
-  - Automatic **Overdue** indicator for incomplete tasks past their due date.
-  - Debounced search (`300ms`) paired with Status (`Pending`, `In Progress`, `Completed`) and Priority (`Low`, `Medium`, `High`) filters.
-- **Defensive Backend & Error Handling**
-  - Express `10kb` JSON body limit, ObjectId validation (`mongoose.isValidObjectId`), NoSQL query-injection type checks, and centralized `{ message }` error responses.
-- **Responsive Interface**
-  - Desktop top navigation bar, collapsible mobile drawer below `768px`, and responsive grid layouts for tablet and mobile screens.
-
----
-
-## Screenshots
-
-Screenshots will be added soon.
-
----
-
-## Technology Stack
-
-### Frontend
-- **React 19** (`react`, `react-dom`)
-- **Vite 8** (`@vitejs/plugin-react`, `vite`)
-- **React Router DOM 7** (`BrowserRouter`, `Routes`, `NavLink`, `Outlet`)
-- **Axios** (shared instance with request/response interceptors)
-- **CSS3** (custom responsive design system using `Newsreader` & `DM Sans`)
-- **Oxlint** (frontend linting)
-
-### Backend
-- **Node.js** & **Express 5**
-- **MongoDB Atlas** & **Mongoose 9**
-- **jsonwebtoken** (JWT signing and verification)
-- **bcryptjs** (password salting & hashing)
-- **cors** & **dotenv**
-
-### Hosting & Deployment
-- **Frontend:** Vercel (`client/vercel.json` SPA rewrites)
-- **Backend:** Render Web Service
-- **Database:** MongoDB Atlas
+| **Frontend** | React 19, Vite 8, React Router DOM 7, Axios, Custom CSS (`Newsreader` & `DM Sans`) |
+| **Backend** | Node.js, Express 5, Mongoose 9, `jsonwebtoken`, `bcryptjs`, `cors`, `dotenv` |
+| **Database** | MongoDB Atlas |
+| **Deployment** | Vercel (Frontend), Render (Backend) |
 
 ---
 
 ## Application Architecture
 
 ```text
-┌───────────────────────────┐         HTTPS + JSON          ┌───────────────────────────────┐
-│   React SPA (Vercel)      │ ────────────────────────────▶ │  Express 5 API (Render)       │
-│                           │   Authorization: Bearer JWT   │                               │
-│ - React Router 7          │ ◀──────────────────────────── │ - CORS (CLIENT_URL origin)    │
-│ - AuthContext             │                               │ - authRoutes & taskRoutes     │
-│ - Axios Interceptors      │                               │ - protect JWT Middleware      │
-└───────────────────────────┘                               │ - Centralized errorMiddleware │
-                                                            └───────────────┬───────────────┘
-                                                                            │ Mongoose 9 ODM
-                                                                            ▼
-                                                            ┌───────────────────────────────┐
-                                                            │        MongoDB Atlas          │
-                                                            │  - users (unique email index) │
-                                                            │  - tasks (user index)         │
-                                                            └───────────────────────────────┘
+React SPA (Vercel) ──[ HTTPS + Bearer JWT ]──▶ Express 5 API (Render) ──[ Mongoose 9 ]──▶ MongoDB Atlas
 ```
 
-1. **Client Layer (`client/src`):** `AuthContext` manages login, registration, logout, and initial session restoration via `/api/auth/me`. `api/axios.js` reads `VITE_API_URL` (falling back to `http://localhost:5000/api` locally) and attaches the stored JWT on every request.
-2. **Routing & Protection (`server/routes`, `server/middleware`):** Public routes handle `/api/health`, `/api/auth/register`, and `/api/auth/login`. Every `/api/tasks` route passes through `protect`, which verifies the JWT and attaches `req.user`.
-3. **Data & Ownership (`server/controllers`, `server/models`):** Task queries and mutations always filter by `{ user: req.user._id }`, validate inputs explicitly, and check `mongoose.isValidObjectId` before querying. Note that `/api/tasks/stats` is registered before `/api/tasks/:id` so `"stats"` is not matched as an `:id` parameter.
+- **`client/`**: React + Vite SPA using `AuthContext` for session state and `api/axios.js` interceptors to attach JWT tokens and handle `401` redirects.
+- **`server/`**: Express REST API with `authRoutes` (`/api/auth/*`), `taskRoutes` (`/api/tasks/*`), `protect` JWT middleware, input/ObjectId validation, and `errorMiddleware`.
 
 ---
 
-## Project Folder Structure
-
-```text
-taskflow-mern-task-management/
-├── client/                         # React + Vite frontend
-│   ├── public/
-│   │   └── favicon.svg
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── axios.js            # Axios instance, JWT interceptor & error helper
-│   │   ├── components/
-│   │   │   ├── Alert.jsx
-│   │   │   ├── AppLayout.jsx
-│   │   │   ├── ConfirmModal.jsx
-│   │   │   ├── EmptyState.jsx
-│   │   │   ├── Loader.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── ProtectedRoute.jsx
-│   │   │   ├── StatCard.jsx
-│   │   │   ├── TaskForm.jsx
-│   │   │   └── TaskItem.jsx
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   └── Tasks.jsx
-│   │   ├── utils/
-│   │   │   └── format.js
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── .oxlintrc.json
-│   ├── index.html
-│   ├── package.json
-│   ├── vercel.json
-│   └── vite.config.js
-├── server/                         # Express + Mongoose backend
-│   ├── config/
-│   │   └── db.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   └── taskController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── errorMiddleware.js
-│   ├── models/
-│   │   ├── Task.js
-│   │   └── User.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   └── taskRoutes.js
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-├── docs/
-│   ├── CODE0_ACTIVITIES.md
-│   └── TEST_RESULTS.md
-├── .gitignore
-└── README.md
-```
-
----
-
-## Installation and Setup
+## Setup and Installation
 
 ### Prerequisites
-- **Node.js** (v18+ recommended; tested on v24.x)
-- **npm**
-- A **MongoDB Atlas** cluster (or local MongoDB instance)
+- Node.js (v18+) and npm
+- MongoDB Atlas cluster (or local MongoDB)
 
-### 1. Clone the Repository
-
+### 1. Clone the repository
 ```bash
 git clone https://github.com/rajnandiniipatil/taskflow.git
 cd taskflow
 ```
 
-### 2. Install Backend Dependencies
-
+### 2. Install dependencies
 ```bash
-cd server
-npm install
+cd server && npm install
+cd ../client && npm install
 ```
 
-### 3. Install Frontend Dependencies
+### 3. Configure environment variables
+Create `.env` files in `server/` and `client/` using `.env.example` as a guide (never commit `.env` files):
 
-```bash
-cd ../client
-npm install
-```
-
----
-
-## Environment Variables
-
-Create `.env` files inside `server/` and `client/` using the provided `.env.example` templates. Do not commit `.env` files to Git.
-
-### Backend (`server/.env`)
-
+**`server/.env`**
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_atlas_connection_string_here
@@ -223,80 +78,81 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
 
-| Variable | Description |
-|---|---|
-| `PORT` | Port the Express server listens on (`5000` locally) |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret key used to sign and verify JWT tokens |
-| `JWT_EXPIRES_IN` | JWT expiration window (e.g., `7d`) |
-| `CLIENT_URL` | Allowed frontend origin(s) for CORS (comma-separated supported) |
-
-### Frontend (`client/.env`)
-
+**`client/.env`**
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | Base URL for backend API requests (defaults to `http://localhost:5000/api` if omitted) |
-
 ---
 
-## Running the Application Locally
+## How to Run the Application
 
-Start the backend and frontend in separate terminals:
-
-### Terminal 1 — Backend (`server/`)
+Run the backend and frontend in two separate terminals:
 
 ```bash
+# Terminal 1 — Backend (http://localhost:5000)
 cd server
 npm run dev
 ```
 
-Runs with `nodemon` at `http://localhost:5000` (`npm start` runs `node server.js` for production).
-
-### Terminal 2 — Frontend (`client/`)
-
 ```bash
+# Terminal 2 — Frontend (http://localhost:5173)
 cd client
 npm run dev
 ```
 
-Runs Vite dev server at `http://localhost:5173`.
-
-### Additional Frontend Scripts
-
+Optional frontend checks:
 ```bash
 cd client
-npm run lint     # Run oxlint checks
-npm run build    # Build production bundle to client/dist
-npm run preview  # Preview the production build locally
+npm run lint
+npm run build
 ```
 
 ---
 
-## API Overview
+## Screenshots
 
-Base path: `/api` (local: `http://localhost:5000/api`, production: `https://taskflow-6hkx.onrender.com/api`)
+### Dashboard Overview
 
-| Method | Endpoint | Auth Required | Description |
-|---|---|---|---|
-| `GET` | `/api/health` | No | Service health check |
-| `POST` | `/api/auth/register` | No | Register a new user and return `{ user, token }` |
-| `POST` | `/api/auth/login` | No | Authenticate user and return `{ user, token }` |
-| `GET` | `/api/auth/me` | Yes (Bearer JWT) | Return the authenticated user's profile |
-| `GET` | `/api/tasks/stats` | Yes (Bearer JWT) | Return `{ total, pending, inProgress, completed, recentTasks }` |
-| `GET` | `/api/tasks` | Yes (Bearer JWT) | List user's tasks (`?search=`, `?status=`, `?priority=`) |
-| `POST` | `/api/tasks` | Yes (Bearer JWT) | Create a new task |
-| `PUT` | `/api/tasks/:id` | Yes (Bearer JWT) | Update an owned task (validates ObjectId & ownership) |
-| `DELETE` | `/api/tasks/:id` | Yes (Bearer JWT) | Delete an owned task (validates ObjectId & ownership) |
+| Upper Hero & Progress | Statistics & Recent Tasks |
+| :---: | :---: |
+| ![TaskFlow Dashboard Hero](screenshots/dashboard.jpg) | ![TaskFlow Dashboard Statistics](screenshots/dashboard-stats.png) |
+| **Dashboard Hero** — Welcome banner, quick actions & progress bar | **Dashboard Stats** — Live status counts & recent tasks list |
+
+### Task Management & Modal
+
+| My Tasks & Filters | Task Cards List |
+| :---: | :---: |
+| ![TaskFlow My Tasks](screenshots/tasks.png) | ![TaskFlow Task Cards](screenshots/tasks-list.png) |
+| **My Tasks** — Task collection header, search & status/priority filters | **Task List** — Priority/status badges, due dates, Edit & Delete actions |
+
+### Authentication & Add Task Modal
+
+| Login Page | Create Account Page |
+| :---: | :---: |
+| ![TaskFlow Login](screenshots/login.jpg) | ![TaskFlow Register](screenshots/register.jpg) |
+| **Login** — Email, password visibility toggle & validation | **Register** — Account creation with password confirmation |
+
+| Add Task Modal |
+| :---: |
+| <img src="screenshots/add-task.jpg" alt="TaskFlow Add Task Modal" width="600" /> |
+| **Add Task Form** — Create tasks with title, description, status, priority & due date |
 
 ---
 
-## Future Improvements
+## Test Cases
 
-- Add pagination and custom sorting options (due date, priority, created date) on **My Tasks**.
-- Add task categories/tags and subtasks for finer organization.
-- Add automated unit/integration tests (Jest + Supertest) and end-to-end UI tests (Playwright).
-- Add email-based password reset and user profile settings.
+Manual API and UI verification results are documented in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), along with live endpoint verification on Render:
+
+| # | Test Case | Expected Result | Status |
+|---|---|---|---|
+| 1 | Register new user (`POST /api/auth/register`) | `201` + user object (no password) & JWT | Pass |
+| 2 | Login valid credentials (`POST /api/auth/login`) | `200` + JWT token | Pass |
+| 3 | Reject invalid credentials | `401` Unauthorized | Pass |
+| 4 | Session restore (`GET /api/auth/me`) | `200` with valid Bearer token; `401` without token | Pass |
+| 5 | Create task (`POST /api/tasks`) | `201` + created task saved in MongoDB | Pass |
+| 6 | Get user tasks & stats (`GET /api/tasks`, `/stats`) | `200` + user-scoped tasks & matching counts | Pass |
+| 7 | Update & delete task (`PUT`, `DELETE /api/tasks/:id`) | `200` on owned task; `400` on invalid ID; `404` on repeat delete | Pass |
+| 8 | Cross-user ownership check | User B gets `404` on User A's task | Pass |
+| 9 | Search & status/priority filters | Returns matching task subsets | Pass |
+| 10 | Frontend routes & responsive layout | Protected routes redirect to `/login`; mobile layout adapts under `768px` | Pass |
