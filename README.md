@@ -1,10 +1,5 @@
-# TaskFlow
+# TaskFlow - MERN Task Management
 
-![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-Express%205-339933?style=flat-square&logo=node.js&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%26%20Mongoose%209-47A248?style=flat-square&logo=mongodb&logoColor=white)
-![JWT](https://img.shields.io/badge/Auth-JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 
 TaskFlow is a full-stack MERN (MongoDB, Express, React, Node.js) task management web application with JWT authentication, per-user task isolation, live progress statistics, and search/filtering.
 
